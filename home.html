@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLens - Home</title>
+    <style>
+        :root {
+            --wl-bg: #e0f2fe;
+            --wl-accent: #0ea5e9;
+            --wl-header-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, var(--wl-bg), #f9fafb);
+            color: #0f172a;
+        }
+
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f9fafb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .tagline {
+            margin: 2px 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        #dynamic-greeting {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            margin-top: 4px;
+        }
+
+        .main-nav a {
+            color: #e5e7eb;
+            text-decoration: none;
+            margin-left: 16px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .main-nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(120deg, var(--wl-accent), #22c55e);
+            transition: width 0.18s ease;
+        }
+
+        .main-nav a:hover::after {
+            width: 100%;
+        }
+
+        .main-nav a.active-link {
+            color: #a5b4fc;
+        }
+
+        .main-nav a.active-link::after {
+            width: 100%;
+        }
+
+        main {
+            padding: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        #about {
+            margin-bottom: 24px;
+            background: #ffffffcc;
+            border-radius: 14px;
+            padding: 16px 18px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+        }
+
+        #about h2 {
+            margin-top: 0;
+            margin-bottom: 6px;
+        }
+
+        #about p {
+            margin: 4px 0;
+            font-size: 0.92rem;
+            color: #4b5563;
+        }
+
+        #categories {
+            margin-top: 8px;
+            background: #ffffffcc;
+            border-radius: 14px;
+            padding: 16px 18px 18px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+        }
+
+        #categories h3 {
+            margin-top: 0;
+        }
+
+        #categories ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        #categories li a {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid #cbd5f5;
+            text-decoration: none;
+            font-size: 0.9rem;
+            color: #0f172a;
+            background: #ffffff;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+
+        #categories li a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+            border-color: var(--wl-accent);
+        }
+
+        #category-hint {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #4b5563;
+        }
+
+        #category-hint span {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        footer {
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 24px;
+        }
+
+        /* Simple card hover effect (no cursor tracking) */
+        .tilt-card {
+            border-radius: 14px;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .tilt-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+        }
+
+        /* THEME PICKER (only home) */
+        #theme-picker {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #e5e7eb;
+            font-size: 0.75rem;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.7);
+            z-index: 30;
+        }
+
+        #theme-picker span {
+            opacity: 0.8;
+        }
+
+        #theme-picker input[type="color"] {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            padding: 0;
+            border: none;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        /* SHOOTING STAR */
+        .cursor-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            background: radial-gradient(circle, #f9fafb, rgba(56, 189, 248, 0.9));
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.9);
+            opacity: 0;
+            transform: translate3d(0,0,0);
+            z-index: 20;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo tilt-card">
+            <h1>WanderLens</h1>
+            <p class="tagline">Turn your daydreams into booked journeys.</p>
+            <p id="dynamic-greeting"></p>
+        </div>
+        <nav class="main-nav">
+            <a href="home.html">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="wishlist.html">Wishlist</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="about" class="tilt-card">
+            <h2>About WanderLens</h2>
+            <p>WanderLens is your simple travel planner that feels like chatting with a friend.</p>
+            <p>We suggest destinations by season, mood and budget – then let you save trips into a wishlist cart, calculate cost per person and get ready for payment.</p>
+            <p>Pick a vibe, choose a category and we’ll handle the confusing part like distance, stay and activities in the background.</p>
+        </section>
+
+        <section id="categories" class="tilt-card">
+            <h3>Choose a category to begin</h3>
+            <ul>
+                <li><a href="explore.html" data-category="beach">Beaches</a></li>
+                <li><a href="explore.html" data-category="mountain">Mountains</a></li>
+                <li><a href="explore.html" data-category="food">Food Trips</a></li>
+                <li><a href="explore.html" data-category="budget">Budget Trips</a></li>
+            </ul>
+            <p id="category-hint">Hover or tap a category to see its vibe.</p>
+        </section>
+    </main>
+
+    <!-- THEME PICKER (only place to set theme) -->
+    <div id="theme-picker" class="tilt-card">
+        <span>Theme</span>
+        <input type="color" id="theme-bg" value="#e0f2fe" aria-label="Background color">
+        <input type="color" id="theme-accent" value="#0ea5e9" aria-label="Accent color">
+    </div>
+
+    <footer>
+        <p>© 2025 WanderLens | Made by team 2</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const greetingEl = document.getElementById("dynamic-greeting");
+            const hour = new Date().getHours();
+            let greetingText = "Happy exploring!";
+
+            if (hour >= 5 && hour < 12) {
+                greetingText = "Good morning! Plan your next escape before the day gets busy.";
+            } else if (hour >= 12 && hour < 17) {
+                greetingText = "Good afternoon! Perfect time for a quick travel daydream.";
+            } else if (hour >= 17 && hour < 22) {
+                greetingText = "Good evening! Scroll, save and get your weekend sorted.";
+            } else {
+                greetingText = "Night owl mode. Build your dream trip calmly.";
+            }
+            greetingEl.textContent = greetingText;
+
+            const navLinks = document.querySelectorAll(".main-nav a");
+            const currentPage = window.location.pathname.split("/").pop() || "home.html";
+            navLinks.forEach(link => {
+                if (link.getAttribute("href") === currentPage) {
+                    link.classList.add("active-link");
+                }
+            });
+
+            const categoryLinks = document.querySelectorAll("#categories a[data-category]");
+            const categoryHint = document.getElementById("category-hint");
+
+            const categoryMessages = {
+                beach: "Beaches · Think sunsets, shells, cafés and tan lines.",
+                mountain: "Mountains · Trekking, chilly air and scenic viewpoints.",
+                food: "Food Trips · Local specials, street food and café hopping.",
+                budget: "Budget Trips · Hostels, buses and maximum value."
+            };
+
+            categoryLinks.forEach(link => {
+                const key = link.dataset.category;
+
+                function showMessage() {
+                    const msg = categoryMessages[key] || "Explore this category.";
+                    categoryHint.innerHTML = msg + " <span>We’ll filter Explore for you.</span>";
+                }
+
+                link.addEventListener("mouseover", showMessage);
+                link.addEventListener("focus", showMessage);
+
+                link.addEventListener("mouseout", () => {
+                    categoryHint.textContent = "Hover or tap a category to see its vibe.";
+                });
+
+                link.addEventListener("click", () => {
+                    try {
+                        localStorage.setItem("wanderlensSelectedCategory", key);
+                    } catch {}
+                    categoryHint.innerHTML = "Opening <span>" + key + "</span> trips in Explore…";
+                });
+            });
+        });
+    </script>
+    <script src="effects.js"></script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLens - Wishlist</title>
+    <style>
+        :root {
+            --wl-bg: #e0f2fe;
+            --wl-accent: #0ea5e9;
+            --wl-header-bg: #0f172a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at bottom, var(--wl-bg), #f9fafb);
+            color: #0f172a;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f9fafb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        #wishlist-greeting {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            margin-top: 2px;
+        }
+
+        nav a {
+            color: #e5e7eb;
+            text-decoration: none;
+            margin-left: 14px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(120deg, var(--wl-accent), #22c55e);
+            transition: width 0.18s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        nav a.active-link {
+            color: #a5b4fc;
+        }
+
+        nav a.active-link::after {
+            width: 100%;
+        }
+
+        main {
+            padding: 20px 24px 32px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 4px;
+        }
+
+        #wishlist-info {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        #wishlist-info span {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        #wishlist-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pill-btn {
+            border-radius: 999px;
+            border: 1px solid #cbd5f5;
+            background: #ffffff;
+            font-size: 0.82rem;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease,
+                        box-shadow 0.12s ease, border-color 0.15s ease;
+        }
+
+        .pill-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+            border-color: var(--wl-accent);
+        }
+
+        .pill-btn.danger {
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        .pill-btn.danger:hover {
+            background: #fee2e2;
+        }
+
+        #wishlist-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .wishlist-card {
+            background: #ffffffcc;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 10px 10px 12px;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .wishlist-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .wishlist-card h3 {
+            margin: 6px 0 2px;
+            font-size: 1rem;
+        }
+
+        .wishlist-card p {
+            margin: 0;
+            font-size: 0.87rem;
+            color: #4b5563;
+        }
+
+        .saved-meta {
+            font-size: 0.78rem;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+
+        .price-row {
+            margin-top: 4px;
+            font-size: 0.85rem;
+        }
+
+        .price-row strong {
+            font-weight: 600;
+        }
+
+        .people-row {
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .people-row input[type="number"] {
+            width: 60px;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+        }
+
+        .card-actions {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-actions button {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .btn-view {
+            background: var(--wl-accent);
+            color: #020617;
+        }
+
+        .btn-view:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
+        }
+
+        .btn-remove {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-remove:hover {
+            background: #fecaca;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(185, 28, 28, 0.25);
+        }
+
+        .empty-state {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        #bill-summary {
+            background: #ffffffcc;
+            border-radius: 14px;
+            padding: 12px 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+            font-size: 0.9rem;
+        }
+
+        #bill-summary strong {
+            font-size: 1rem;
+        }
+
+        #proceed-btn {
+            margin-top: 10px;
+            border-radius: 999px;
+            border: none;
+            padding: 9px 16px;
+            font-size: 0.92rem;
+            cursor: pointer;
+            background: var(--wl-accent);
+            color: #020617;
+            transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        #proceed-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.28);
+        }
+
+        footer {
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 24px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.97);
+            color: #e5e7eb;
+            font-size: 0.8rem;
+            box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 40;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .tilt-card {
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .tilt-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+        }
+
+        .cursor-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            background: radial-gradient(circle, #f9fafb, rgba(56, 189, 248, 0.9));
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.9);
+            opacity: 0;
+            transform: translate3d(0,0,0);
+            z-index: 20;
+        }
+
+        @media (max-width: 700px) {
+            main { padding: 16px; }
+        }
+    </style>
+    <script>
+        function getWishlist() {
+            try {
+                const raw = localStorage.getItem("wanderlensWishlist");
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveWishlist(list) {
+            try {
+                localStorage.setItem("wanderlensWishlist", JSON.stringify(list));
+            } catch {}
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>WanderLens</h1>
+            <p id="wishlist-greeting"></p>
+        </div>
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="wishlist.html">Wishlist</a>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <h2>Your Wishlist Cart</h2>
+            <p id="wishlist-info">
+                Wishlist: <span>0 places</span> · Add from the details page.
+            </p>
+            <div id="wishlist-actions">
+                <button id="clearBtn" class="pill-btn danger">🧹 Clear all</button>
+            </div>
+        </section>
+
+        <section id="wishlist-container">
+            <!-- Filled by JS -->
+        </section>
+
+        <section id="bill-summary" class="tilt-card">
+            <p id="bill-lines">No trips in cart yet.</p>
+            <button id="proceed-btn">Proceed to Payment</button>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 WanderLens | Made by team 2</p>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const greetingEl = document.getElementById("wishlist-greeting");
+            const hour = new Date().getHours();
+            let msg = "Your saved trips are collected here like a cart.";
+            if (hour >= 5 && hour < 12) msg = "Good morning! Finalise where you actually want to go.";
+            else if (hour >= 12 && hour < 17) msg = "Good afternoon! Adjust people count and see the total cost.";
+            else if (hour >= 17 && hour < 22) msg = "Good evening! Ready to choose one trip and commit?";
+            else msg = "Night-time? Quietly review your wishlist cart.";
+            greetingEl.textContent = msg;
+
+            const navLinks = document.querySelectorAll("nav a");
+            const currentPage = window.location.pathname.split("/").pop() || "wishlist.html";
+            navLinks.forEach(link => {
+                if (link.getAttribute("href") === currentPage) link.classList.add("active-link");
+            });
+
+            const wishlistContainer = document.getElementById("wishlist-container");
+            const wishlistInfo = document.getElementById("wishlist-info");
+            const clearBtn = document.getElementById("clearBtn");
+            const toast = document.getElementById("toast");
+            const billLines = document.getElementById("bill-lines");
+            const proceedBtn = document.getElementById("proceed-btn");
+
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 2000);
+            }
+
+            function formatDateTime(iso) {
+                if (!iso) return "";
+                const d = new Date(iso);
+                if (Number.isNaN(d.getTime())) return "";
+                return d.toLocaleDateString(undefined, {
+                    day: "2-digit", month: "short", year: "numeric"
+                }) + " · " + d.toLocaleTimeString(undefined, {
+                    hour: "2-digit", minute: "2-digit"
+                });
+            }
+
+            function updateInfo(lastAction = "") {
+                const list = getWishlist();
+                const count = list.length;
+                let text = "Wishlist: <span>" + count + " place";
+                text += count === 1 ? "</span>" : "s</span>";
+                if (lastAction) text += " · " + lastAction;
+                wishlistInfo.innerHTML = text;
+            }
+
+            function recalcTotals() {
+                const list = getWishlist();
+                if (list.length === 0) {
+                    billLines.textContent = "No trips in cart. Add at least one place from the details page.";
+                    return;
+                }
+
+                let totalTravellers = 0;
+                let totalAmount = 0;
+
+                list.forEach(item => {
+                    const ppl = Number(item.people) || 1;
+                    const price = Number(item.pricePerPerson) || 0;
+                    totalTravellers += ppl;
+                    totalAmount += ppl * price;
+                });
+
+                billLines.innerHTML =
+                    `Total travellers: <strong>${totalTravellers}</strong><br>` +
+                    `Estimated total trip cost: <strong>₹${totalAmount.toLocaleString()}</strong>`;
+            }
+
+            function renderWishlist() {
+                const list = getWishlist();
+                wishlistContainer.innerHTML = "";
+
+                if (list.length === 0) {
+                    const empty = document.createElement("div");
+                    empty.className = "empty-state";
+                    empty.textContent = "Your wishlist cart is empty. Go to Explore → open a place → add it to wishlist.";
+                    wishlistContainer.appendChild(empty);
+                    updateInfo("Nothing saved yet.");
+                    recalcTotals();
+                    return;
+                }
+
+                list.forEach((item, index) => {
+                    if (!item.people || item.people < 1) item.people = 1;
+
+                    const card = document.createElement("div");
+                    card.className = "wishlist-card tilt-card";
+
+                    if (item.image) {
+                        const img = document.createElement("img");
+                        img.src = item.image;
+                        img.alt = item.name || "Trip";
+                        card.appendChild(img);
+                    }
+
+                    const title = document.createElement("h3");
+                    title.textContent = item.name || "Saved trip";
+                    card.appendChild(title);
+
+                    if (item.description) {
+                        const desc = document.createElement("p");
+                        desc.textContent = item.description;
+                        card.appendChild(desc);
+                    }
+
+                    const meta = document.createElement("div");
+                    meta.className = "saved-meta";
+                    meta.textContent = item.savedAt ?
+                        "Saved on " + formatDateTime(item.savedAt) :
+                        "Saved from details page";
+                    card.appendChild(meta);
+
+                    const priceRow = document.createElement("div");
+                    priceRow.className = "price-row";
+                    const ppp = Number(item.pricePerPerson) || 0;
+                    priceRow.innerHTML = `Price per person: <strong>₹${ppp.toLocaleString()}</strong>`;
+                    card.appendChild(priceRow);
+
+                    const peopleRow = document.createElement("div");
+                    peopleRow.className = "people-row";
+                    const label = document.createElement("span");
+                    label.textContent = "No. of people:";
+                    const input = document.createElement("input");
+                    input.type = "number";
+                    input.min = "1";
+                    input.value = item.people || 1;
+                    input.addEventListener("change", () => {
+                        let val = Number(input.value);
+                        if (!val || val < 1) val = 1;
+                        input.value = val;
+                        const listNow = getWishlist();
+                        if (listNow[index]) {
+                            listNow[index].people = val;
+                            saveWishlist(listNow);
+                        }
+                        const cardSub = card.querySelector(".card-subtotal");
+                        if (cardSub) {
+                            const newSub = val * (Number(item.pricePerPerson) || 0);
+                            cardSub.textContent = "Subtotal: ₹" + newSub.toLocaleString();
+                        }
+                        recalcTotals();
+                    });
+
+                    peopleRow.appendChild(label);
+                    peopleRow.appendChild(input);
+                    card.appendChild(peopleRow);
+
+                    const subtotal = document.createElement("div");
+                    subtotal.className = "price-row card-subtotal";
+                    const initialSub = (Number(item.pricePerPerson) || 0) * (Number(item.people) || 1);
+                    subtotal.textContent = "Subtotal: ₹" + initialSub.toLocaleString();
+                    card.appendChild(subtotal);
+
+                    const actions = document.createElement("div");
+                    actions.className = "card-actions";
+
+                    const viewBtn = document.createElement("button");
+                    viewBtn.className = "btn-view";
+                    viewBtn.textContent = "View details";
+                    viewBtn.addEventListener("click", () => {
+                        if (item.slug) {
+                            window.location.href = "details.html?place=" + encodeURIComponent(item.slug);
+                        } else {
+                            window.location.href = "details.html";
+                        }
+                    });
+
+                    const removeBtn = document.createElement("button");
+                    removeBtn.className = "btn-remove";
+                    removeBtn.textContent = "Remove";
+                    removeBtn.addEventListener("click", () => {
+                        const listNow = getWishlist();
+                        const removed = listNow.splice(index, 1);
+                        saveWishlist(listNow);
+                        renderWishlist();
+                        updateInfo("Removed \"" + (removed[0]?.name || "trip") + "\"");
+                        showToast("Removed from wishlist.");
+                    });
+
+                    actions.appendChild(viewBtn);
+                    actions.appendChild(removeBtn);
+                    card.appendChild(actions);
+
+                    wishlistContainer.appendChild(card);
+                });
+
+                updateInfo("You can set people count for each trip.");
+                recalcTotals();
+            }
+
+            clearBtn.addEventListener("click", () => {
+                const list = getWishlist();
+                if (!list.length) {
+                    showToast("Wishlist cart is already empty.");
+                    return;
+                }
+                if (!confirm("Clear all trips from your wishlist cart?")) return;
+                saveWishlist([]);
+                renderWishlist();
+                updateInfo("Cleared all trips.");
+                showToast("Wishlist cleared.");
+            });
+
+            proceedBtn.addEventListener("click", () => {
+                const list = getWishlist();
+                if (!list.length) {
+                    showToast("Add at least one trip before proceeding.");
+                    return;
+                }
+                showToast("Your team can connect this button to the real payment page.");
+            });
+
+            renderWishlist();
+        });
+    </script>
+    <script src="effects.js"></script>
+</body>
+</html>

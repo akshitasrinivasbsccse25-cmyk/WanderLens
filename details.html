@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLens - Details</title>
+    <style>
+        :root {
+            --wl-bg: #e0f2fe;
+            --wl-accent: #0ea5e9;
+            --wl-header-bg: #0f172a;
+    } 
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, var(--wl-bg), #f9fafb);
+            color: #0f172a;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f9fafb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        #details-greeting {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            margin-top: 2px;
+        }
+
+        nav a {
+            color: #e5e7eb;
+            text-decoration: none;
+            margin-left: 14px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(120deg, var(--wl-accent), #22c55e);
+            transition: width 0.18s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        nav a.active-link {
+            color: #a5b4fc;
+        }
+
+        nav a.active-link::after {
+            width: 100%;
+        }
+
+        main {
+            padding: 20px 24px 32px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        #place-details {
+            background: #ffffffcc;
+            border-radius: 16px;
+            padding: 18px 18px 18px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+        }
+
+        #place-details h2 {
+            margin-top: 0;
+            margin-bottom: 6px;
+        }
+
+        #place-details .meta {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        #place-details img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        #place-details p {
+            margin: 6px 0;
+            font-size: 0.92rem;
+            color: #374151;
+        }
+
+        #experiences-title {
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+
+        #experiences-list {
+            margin-top: 0;
+            padding-left: 18px;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+        #price-info {
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        #actions {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #actions button {
+            border-radius: 999px;
+            border: none;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: var(--wl-accent);
+            color: #020617;
+            transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        #actions button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+        }
+
+        #back-link {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: inline-block;
+            text-decoration: none;
+            color: #2563eb;
+        }
+
+        #back-link:hover {
+            text-decoration: underline;
+        }
+
+        .toast {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(22, 163, 74, 0.97);
+            color: #022c22;
+            font-size: 0.8rem;
+            box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 40;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        footer {
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 24px;
+        }
+
+        .tilt-card {
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .tilt-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+        }
+
+        .cursor-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            background: radial-gradient(circle, #f9fafb, rgba(56, 189, 248, 0.9));
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.9);
+            opacity: 0;
+            transform: translate3d(0,0,0);
+            z-index: 20;
+        }
+
+        @media (max-width: 700px) {
+            main {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>WanderLens</h1>
+            <p id="details-greeting"></p>
+        </div>
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="wishlist.html">Wishlist</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="place-details" class="tilt-card">
+            <!-- Filled by JS -->
+        </section>
+        <a id="back-link" href="explore.html">← Back to Explore</a>
+    </main>
+
+    <footer>
+        <p>© 2025 WanderLens | Made by team 2</p>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const PLACES = {
+            goa: {
+                slug: "goa",
+                name: "Goa Beach",
+                image: "images/sample1.jpg",
+                category: "beach",
+                season: "winter",
+                mood: "chill",
+                locationText: "Beaches · Best in winter · Chill / Party",
+                shortDescription: "Golden sand, blue waters and beach cafés perfect for both calm mornings and party nights.",
+                longDescription: "A classic coastal escape with a mix of peaceful beach walks, shacks by the sea and nightlife that goes on till late. Great for friend groups and couples.",
+                experiences: [
+                    "Sunrise and sunset walks on the beach",
+                    "Water sports like parasailing and banana boat rides",
+                    "Chill at beach shacks with music & snacks",
+                    "Explore old churches and colourful streets"
+                ],
+                pricePerPerson: 6500
+            },
+            manali: {
+                slug: "manali",
+                name: "Manali Hills",
+                image: "images/sample2.jpg",
+                category: "mountain",
+                season: "winter",
+                mood: "adventure",
+                locationText: "Mountains · Snow & treks · Adventure",
+                shortDescription: "Snowy hill station with pine forests, rivers and viewpoints.",
+                longDescription: "Perfect for people who love mountains, winter vibes and adventure. You get snowy landscapes in winter, green valleys in summer and plenty of short treks.",
+                experiences: [
+                    "Cable car rides and snow play at Solang Valley",
+                    "Short treks to viewpoints and waterfalls",
+                    "Café hopping in Old Manali",
+                    "Local shopping on Mall Road"
+                ],
+                pricePerPerson: 7200
+            },
+            mumbai: {
+                slug: "mumbai",
+                name: "Mumbai Tour",
+                image: "images/sample3.jpg",
+                category: "food",
+                season: "any",
+                mood: "foodie",
+                locationText: "City & food · Anytime · Foodie / Urban",
+                shortDescription: "Fast-paced city with marine drive, film feel and legendary street food.",
+                longDescription: "If you love cities that never sleep, Mumbai is ideal. From sea views to late-night food, there’s always something happening.",
+                experiences: [
+                    "Evening walk at Marine Drive",
+                    "Street food like vada pav, pav bhaji and pani puri",
+                    "Visit iconic spots like Gateway of India",
+                    "Explore Colaba Causeway and Bandra lanes"
+                ],
+                pricePerPerson: 5800
+            },
+            gokarna: {
+                slug: "gokarna",
+                name: "Gokarna",
+                image: "images/sample4.jpg",
+                category: "budget",
+                season: "winter",
+                mood: "chill",
+                locationText: "Budget beach town · Winter · Chill / Backpack",
+                shortDescription: "Quiet beach town with cliff viewpoints and budget stays.",
+                longDescription: "A calmer alternative to Goa with scenic beaches, small cafés and budget guesthouses.",
+                experiences: [
+                    "Beach hopping via short cliff trails",
+                    "Bonfire and stargazing on quieter beaches",
+                    "Chill at cliff-top cafés",
+                    "Temple visit and simple local food"
+                ],
+                pricePerPerson: 4200
+            },
+            pondicherry: {
+                slug: "pondicherry",
+                name: "Pondicherry Promenade",
+                image: "images/sample5.jpg",
+                category: "beach",
+                season: "winter",
+                mood: "chill",
+                locationText: "Coastal & cafés · Winter · Chill",
+                shortDescription: "French-style streets, sea-facing promenade and cosy cafés.",
+                longDescription: "Best for relaxed travellers who love aesthetic streets, calm mornings by the sea and coffee-shop exploring.",
+                experiences: [
+                    "Walk or cycle around White Town",
+                    "Sunrise at Rock Beach promenade",
+                    "Café hopping and French-style bakeries",
+                    "Shopping at local boutiques"
+                ],
+                pricePerPerson: 5600
+            },
+            leh: {
+                slug: "leh",
+                name: "Leh–Ladakh Road Trip",
+                image: "images/sample6.jpg",
+                category: "mountain",
+                season: "summer",
+                mood: "adventure",
+                locationText: "High-altitude road trip · Summer · Adventure",
+                shortDescription: "Iconic road trip through high passes, lakes and mountain deserts.",
+                longDescription: "Meant for true adventure lovers – long drives, thin air and unforgettable views. Great as a once-in-a-lifetime trip.",
+                experiences: [
+                    "Drive through high passes like Khardung La",
+                    "Visit Pangong / nearby lakes",
+                    "Local markets and monasteries",
+                    "Photography of unreal landscapes"
+                ],
+                pricePerPerson: 13500
+            },
+            hyderabad: {
+                slug: "hyderabad",
+                name: "Hyderabad Biryani Trail",
+                image: "images/sample7.jpg",
+                category: "food",
+                season: "any",
+                mood: "foodie",
+                locationText: "Iconic biryani & cafés · Any season · Foodie",
+                shortDescription: "Historic city famous for biryani, Irani cafés and Charminar.",
+                longDescription: "If your main goal is food, this is it. Combine heritage spots with endless plates of flavour.",
+                experiences: [
+                    "Try biryani at multiple famous places",
+                    "Irani chai and biscuits at old cafés",
+                    "Visit Charminar & nearby markets",
+                    "Evening walks around Hussain Sagar"
+                ],
+                pricePerPerson: 5400
+            },
+            rishikesh: {
+                slug: "rishikesh",
+                name: "Rishikesh Budget Adventure",
+                image: "images/sample8.jpg",
+                category: "budget",
+                season: "summer",
+                mood: "spiritual",
+                locationText: "Rafting, yoga & hostels · Summer · Spiritual / Adventure",
+                shortDescription: "River town with ashrams, hostels and adventure activities.",
+                longDescription: "Perfect for younger groups and solo travellers who want river rafting, café stays and some spiritual calm.",
+                experiences: [
+                    "River rafting in the Ganga",
+                    "Evening Ganga aarti by the ghats",
+                    "Stay in hostels or simple guesthouses",
+                    "Café hopping with river views"
+                ],
+                pricePerPerson: 4800
+            }
+        };
+
+        function getWishlist() {
+            try {
+                const raw = localStorage.getItem("wanderlensWishlist");
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveWishlist(list) {
+            try {
+                localStorage.setItem("wanderlensWishlist", JSON.stringify(list));
+            } catch {}
+        }
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const greetingEl = document.getElementById("details-greeting");
+            const hour = new Date().getHours();
+            let msg = "See exactly what you can do at this place.";
+            if (hour >= 5 && hour < 12) msg = "Good morning! Deep dive into one destination at a time.";
+            else if (hour >= 12 && hour < 17) msg = "Good afternoon! Compare the details before you add to wishlist.";
+            else if (hour >= 17 && hour < 22) msg = "Good evening! Lock in which place feels right.";
+            else msg = "Night-time deep planning. Read calmly and decide.";
+
+            greetingEl.textContent = msg;
+
+            const navLinks = document.querySelectorAll("nav a");
+            const currentPage = window.location.pathname.split("/").pop() || "details.html";
+            navLinks.forEach(link => {
+                if (link.getAttribute("href") === currentPage) {
+                    link.classList.add("active-link");
+                }
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const slug = params.get("place") || "goa";
+            const place = PLACES[slug] || PLACES["goa"];
+
+            const container = document.getElementById("place-details");
+            const toast = document.getElementById("toast");
+
+            function showToast(text) {
+                toast.textContent = text;
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 2000);
+            }
+
+            if (!place) {
+                container.innerHTML = "<h2>Place not found</h2><p>Go back to Explore and pick a place again.</p>";
+                return;
+            }
+
+            let html = "";
+            html += `<h2>${place.name}</h2>`;
+            html += `<div class="meta">${place.locationText}</div>`;
+            html += `<img src="${place.image}" alt="${place.name}">`;
+            html += `<p>${place.shortDescription}</p>`;
+            html += `<p>${place.longDescription}</p>`;
+            html += `<h3 id="experiences-title">What you can do & experience here</h3>`;
+            html += `<ul id="experiences-list">`;
+            place.experiences.forEach(exp => {
+                html += `<li>${exp}</li>`;
+            });
+            html += `</ul>`;
+            html += `<p id="price-info">Approx. base cost: <strong>₹${place.pricePerPerson.toLocaleString()}</strong> per person (travel, stay & basic activities).</p>`;
+            html += `<p class="meta">Best season: <strong>${place.season}</strong> · Mood: <strong>${place.mood}</strong></p>`;
+            html += `<div id="actions">
+                        <button id="addWishlistBtn">Add to wishlist (cart)</button>
+                        <button id="exploreOthersBtn">Explore more places</button>
+                     </div>`;
+
+            container.innerHTML = html;
+
+            document.getElementById("exploreOthersBtn").addEventListener("click", () => {
+                window.location.href = "explore.html";
+            });
+
+            document.getElementById("addWishlistBtn").addEventListener("click", () => {
+                const list = getWishlist();
+                const already = list.some(
+                    item => item.slug && item.slug.toLowerCase() === place.slug.toLowerCase()
+                );
+
+                if (already) {
+                    showToast(place.name + " is already in your wishlist.");
+                    return;
+                }
+
+                const toSave = {
+                    slug: place.slug,
+                    name: place.name,
+                    description: place.longDescription,
+                    image: place.image,
+                    pricePerPerson: place.pricePerPerson,
+                    mood: place.mood,
+                    season: place.season,
+                    savedAt: new Date().toISOString(),
+                    people: 1
+                };
+
+                list.push(toSave);
+                saveWishlist(list);
+                showToast("Added " + place.name + " to wishlist cart. 💫");
+            });
+        });
+    </script>
+    <script src="effects.js"></script>
+</body>
+</html>

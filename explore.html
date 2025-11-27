@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLens - Explore</title>
+    <style>
+        :root {
+            --wl-bg: #e0f2fe;
+            --wl-accent: #0ea5e9;
+            --wl-header-bg: #0f172a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top right, var(--wl-bg), #f9fafb);
+            color: #0f172a;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f9fafb;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        #explore-greeting {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            margin-top: 2px;
+        }
+
+        nav a {
+            color: #e5e7eb;
+            text-decoration: none;
+            margin-left: 14px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(120deg, var(--wl-accent), #22c55e);
+            transition: width 0.18s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        nav a.active-link {
+            color: #a5b4fc;
+        }
+
+        nav a.active-link::after {
+            width: 100%;
+        }
+
+        main {
+            padding: 20px 24px 32px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 4px;
+        }
+
+        #filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0 8px;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            color: #4b5563;
+        }
+
+        .filter-pill {
+            border-radius: 999px;
+            border: 1px solid #cbd5f5;
+            background: #ffffff;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease,
+                        box-shadow 0.12s ease, border-color 0.15s ease;
+        }
+
+        .filter-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+            border-color: var(--wl-accent);
+        }
+
+        .filter-pill.active-filter {
+            background: linear-gradient(120deg, var(--wl-accent), #22c55e);
+            color: #020617;
+            border-color: transparent;
+        }
+
+        #season-bar,
+        #mood-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 6px 0 8px;
+            align-items: center;
+        }
+
+        #season-bar button,
+        #mood-bar button {
+            border-radius: 999px;
+            border: 1px solid #cbd5f5;
+            background: #ffffff;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease,
+                        box-shadow 0.12s ease, border-color 0.15s ease;
+        }
+
+        #season-bar button:hover,
+        #mood-bar button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+            border-color: var(--wl-accent);
+        }
+
+        #season-bar button.active-season,
+        #mood-bar button.active-mood {
+            background: linear-gradient(120deg, var(--wl-accent), #22c55e);
+            color: #020617;
+            border-color: transparent;
+        }
+
+        #filter-status {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        #filter-status span {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        #cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 10px 10px 12px;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+
+        .card.hidden {
+            opacity: 0;
+            transform: scale(0.94);
+            pointer-events: none;
+        }
+
+        .card img {
+            width: 100%;
+            height: 135px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .card h4 {
+            margin: 6px 0 2px;
+            font-size: 1rem;
+        }
+
+        .card .meta {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .card button {
+            margin-top: auto;
+            align-self: flex-start;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: none;
+            background: var(--wl-accent);
+            color: #020617;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .card button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+        }
+
+        footer {
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 24px;
+        }
+
+        .tilt-card {
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .tilt-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+        }
+
+        .cursor-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            pointer-events: none;
+            background: radial-gradient(circle, #f9fafb, rgba(56, 189, 248, 0.9));
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.9);
+            opacity: 0;
+            transform: translate3d(0,0,0);
+            z-index: 20;
+        }
+
+        @media (max-width: 700px) {
+            main {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>WanderLens</h1>
+            <p id="explore-greeting"></p>
+        </div>
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="explore.html">Explore</a>
+            <a href="wishlist.html">Wishlist</a>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <h2>Explore Places</h2>
+
+            <div id="filter-bar">
+                <span class="filter-label">Category:</span>
+                <button class="filter-pill" data-filter="all">All</button>
+                <button class="filter-pill" data-filter="beach">Beaches</button>
+                <button class="filter-pill" data-filter="mountain">Mountains</button>
+                <button class="filter-pill" data-filter="food">Food Trips</button>
+                <button class="filter-pill" data-filter="budget">Budget Trips</button>
+            </div>
+
+            <div id="season-bar">
+                <span class="filter-label">Best Season:</span>
+                <button data-season="any">Anytime</button>
+                <button data-season="summer">Summer</button>
+                <button data-season="monsoon">Monsoon</button>
+                <button data-season="winter">Winter</button>
+            </div>
+
+            <div id="mood-bar">
+                <span class="filter-label">Mood:</span>
+                <button data-mood="any">Any</button>
+                <button data-mood="chill">Chill</button>
+                <button data-mood="adventure">Adventure</button>
+                <button data-mood="foodie">Foodie</button>
+                <button data-mood="spiritual">Spiritual</button>
+            </div>
+
+            <p id="filter-status">
+                Showing: <span>All trips · Any season · Any mood</span>
+            </p>
+        </section>
+
+        <section id="cards">
+            <!-- Goa -->
+            <div class="card tilt-card"
+                 data-category="beach"
+                 data-season="winter"
+                 data-mood="chill"
+                 data-place="goa">
+                <img src="images/sample1.jpg" alt="Goa Beach">
+                <h4>Goa Beach</h4>
+                <p class="meta">Beach · Best in winter · Chill / Party</p>
+                <button class="view-details" data-place="goa">View Details</button>
+            </div>
+
+            <!-- Manali -->
+            <div class="card tilt-card"
+                 data-category="mountain"
+                 data-season="winter"
+                 data-mood="adventure"
+                 data-place="manali">
+                <img src="images/sample2.jpg" alt="Manali Hills">
+                <h4>Manali Hills</h4>
+                <p class="meta">Mountains · Snow & treks · Adventure</p>
+                <button class="view-details" data-place="manali">View Details</button>
+            </div>
+
+            <!-- Mumbai -->
+            <div class="card tilt-card"
+                 data-category="food"
+                 data-season="any"
+                 data-mood="foodie"
+                 data-place="mumbai">
+                <img src="images/sample3.jpg" alt="Mumbai Tour">
+                <h4>Mumbai Tour</h4>
+                <p class="meta">City & food · Anytime · Foodie / Urban</p>
+                <button class="view-details" data-place="mumbai">View Details</button>
+            </div>
+
+            <!-- Gokarna -->
+            <div class="card tilt-card"
+                 data-category="budget"
+                 data-season="winter"
+                 data-mood="chill"
+                 data-place="gokarna">
+                <img src="images/sample4.jpg" alt="Gokarna">
+                <h4>Gokarna</h4>
+                <p class="meta">Budget beach town · Winter · Chill / Backpack</p>
+                <button class="view-details" data-place="gokarna">View Details</button>
+            </div>
+
+            <!-- Pondicherry -->
+            <div class="card tilt-card"
+                 data-category="beach"
+                 data-season="winter"
+                 data-mood="chill"
+                 data-place="pondicherry">
+                <img src="images/sample5.jpg" alt="Pondicherry Promenade">
+                <h4>Pondicherry Promenade</h4>
+                <p class="meta">Coastal & cafés · Winter · Chill</p>
+                <button class="view-details" data-place="pondicherry">View Details</button>
+            </div>
+
+            <!-- Leh-Ladakh -->
+            <div class="card tilt-card"
+                 data-category="mountain"
+                 data-season="summer"
+                 data-mood="adventure"
+                 data-place="leh">
+                <img src="images/sample6.jpg" alt="Leh-Ladakh Road Trip">
+                <h4>Leh–Ladakh Road Trip</h4>
+                <p class="meta">High-altitude road trip · Summer · Adventure</p>
+                <button class="view-details" data-place="leh">View Details</button>
+            </div>
+
+            <!-- Hyderabad -->
+            <div class="card tilt-card"
+                 data-category="food"
+                 data-season="any"
+                 data-mood="foodie"
+                 data-place="hyderabad">
+                <img src="images/sample7.jpg" alt="Hyderabad Biryani Trail">
+                <h4>Hyderabad Biryani Trail</h4>
+                <p class="meta">Iconic biryani & cafés · Any season · Foodie</p>
+                <button class="view-details" data-place="hyderabad">View Details</button>
+            </div>
+
+            <!-- Rishikesh -->
+            <div class="card tilt-card"
+                 data-category="budget"
+                 data-season="summer"
+                 data-mood="spiritual"
+                 data-place="rishikesh">
+                <img src="images/sample8.jpg" alt="Rishikesh Budget Adventure">
+                <h4>Rishikesh Budget Adventure</h4>
+                <p class="meta">Rafting, yoga & hostels · Summer · Spiritual / Adventure</p>
+                <button class="view-details" data-place="rishikesh">View Details</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 WanderLens | Made by Team 2</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const greetingEl = document.getElementById("explore-greeting");
+            const hour = new Date().getHours();
+            let msg = "Scroll through handpicked places across India.";
+
+            if (hour >= 5 && hour < 12) msg = "Good morning! Filter by mood and pick your next escape.";
+            else if (hour >= 12 && hour < 17) msg = "Good afternoon! Mix category, season and mood to find ‘the one’.";
+            else if (hour >= 17 && hour < 22) msg = "Good evening! Time to shortlist weekend getaways.";
+            else msg = "Late night? Perfect for quietly exploring trips.";
+
+            greetingEl.textContent = msg;
+
+            const navLinks = document.querySelectorAll("nav a");
+            const currentPage = window.location.pathname.split("/").pop() || "explore.html";
+            navLinks.forEach(link => {
+                if (link.getAttribute("href") === currentPage) {
+                    link.classList.add("active-link");
+                }
+            });
+
+            const cards = document.querySelectorAll("#cards .card");
+            const filterButtons = document.querySelectorAll(".filter-pill");
+            const seasonButtons = document.querySelectorAll("#season-bar button[data-season]");
+            const moodButtons = document.querySelectorAll("#mood-bar button[data-mood]");
+            const filterStatus = document.getElementById("filter-status");
+
+            let activeCategory = "all";
+            let activeSeason = "any";
+            let activeMood = "any";
+
+            function updateFilterStatus() {
+                const catLabel = {
+                    all: "All trips",
+                    beach: "Beaches",
+                    mountain: "Mountains",
+                    food: "Food trips",
+                    budget: "Budget trips"
+                }[activeCategory] || "All trips";
+
+                const seasonLabel = {
+                    any: "Any season",
+                    summer: "Summer",
+                    monsoon: "Monsoon",
+                    winter: "Winter"
+                }[activeSeason] || "Any season";
+
+                const moodLabel = {
+                    any: "Any mood",
+                    chill: "Chill",
+                    adventure: "Adventure",
+                    foodie: "Foodie",
+                    spiritual: "Spiritual"
+                }[activeMood] || "Any mood";
+
+                filterStatus.innerHTML =
+                    "Showing: <span>" + catLabel + " · " + seasonLabel + " · " + moodLabel + "</span>";
+            }
+
+            function applyFilters() {
+                cards.forEach(card => {
+                    const cat = card.dataset.category;
+                    const season = card.dataset.season;
+                    const mood = card.dataset.mood;
+
+                    const catOK = (activeCategory === "all" || activeCategory === cat);
+                    const seasonOK = (activeSeason === "any" || activeSeason === season);
+                    const moodOK = (activeMood === "any" || activeMood === mood);
+
+                    if (catOK && seasonOK && moodOK) {
+                        card.classList.remove("hidden");
+                    } else {
+                        card.classList.add("hidden");
+                    }
+                });
+
+                updateFilterStatus();
+            }
+
+            // Category filter
+            filterButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeCategory = btn.dataset.filter || "all";
+                    filterButtons.forEach(b => b.classList.remove("active-filter"));
+                    btn.classList.add("active-filter");
+                    applyFilters();
+                });
+            });
+
+            // Season filter
+            seasonButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeSeason = btn.dataset.season || "any";
+                    seasonButtons.forEach(b => b.classList.remove("active-season"));
+                    btn.classList.add("active-season");
+                    applyFilters();
+                });
+            });
+
+            // Mood filter
+            moodButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeMood = btn.dataset.mood || "any";
+                    moodButtons.forEach(b => b.classList.remove("active-mood"));
+                    btn.classList.add("active-mood");
+                    applyFilters();
+                });
+            });
+
+            // Initial state from home page
+            let initialCategory = "all";
+            try {
+                const stored = localStorage.getItem("wanderlensSelectedCategory");
+                if (stored && ["beach", "mountain", "food", "budget"].includes(stored)) {
+                    initialCategory = stored;
+                }
+            } catch {}
+
+            activeCategory = initialCategory;
+
+            const initialCatBtn = Array.from(filterButtons)
+                .find(b => b.dataset.filter === initialCategory) ||
+                document.querySelector(".filter-pill[data-filter='all']");
+            if (initialCatBtn) initialCatBtn.classList.add("active-filter");
+
+            const defaultSeasonBtn = document.querySelector("#season-bar button[data-season='any']");
+            if (defaultSeasonBtn) defaultSeasonBtn.classList.add("active-season");
+            const defaultMoodBtn = document.querySelector("#mood-bar button[data-mood='any']");
+            if (defaultMoodBtn) defaultMoodBtn.classList.add("active-mood");
+
+            applyFilters();
+
+            // View Details → go to details.html?place=slug
+            const viewButtons = document.querySelectorAll(".view-details");
+            viewButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const slug = btn.dataset.place;
+                    if (!slug) return;
+                    window.location.href = "details.html?place=" + encodeURIComponent(slug);
+                });
+            });
+        });
+    </script>
+    <script src="effects.js"></script>
+</body>
+</html>
